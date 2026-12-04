@@ -274,14 +274,14 @@
 
         @media (max-width: 768px) {
             .schematic-stage {
-                padding: 7.4rem 1.25rem 1.25rem 1.25rem;
+                padding: 8.2rem 1.25rem 1.25rem 1.25rem;
             }
             .schematic-header {
                 padding-left: 0;
                 margin-bottom: 0.5rem;
             }
             .hero-stage {
-                padding-top: 6.5rem;
+                padding-top: 7.5rem;
             }
         }
 
@@ -435,23 +435,30 @@
                 navigation: auto;
             }
 
-            ::view-transition-old(root),
+            ::view-transition-old(root) {
+                animation-duration: 0.35s;
+                animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
             ::view-transition-new(root) {
-                animation-duration: 0.38s;
-                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+                animation-duration: 0.62s;
+                animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
             }
 
             ::view-transition-group(zune-shastra-header) {
-                animation-duration: 0.48s;
-                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+                animation-duration: 0.72s;
+                animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+                z-index: 20;
             }
 
             ::view-transition-old(zune-shastra-header),
             ::view-transition-new(zune-shastra-header) {
-                animation-duration: 0.48s;
-                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+                animation-duration: 0.72s;
+                animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+                width: 100%;
+                height: 100%;
                 object-fit: contain;
-                object-position: left top;
+                object-position: left center;
             }
 
             .hero-logo-img {
@@ -469,7 +476,7 @@
                 left: 0;
                 right: 0;
                 z-index: 1000;
-                background: linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.72) 68%, transparent 100%);
+                background: linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.76) 70%, transparent 100%);
                 font-family: 'Segoe WP', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
                 overflow: hidden;
                 pointer-events: none;
@@ -480,15 +487,15 @@
             .zune-cropped-header {
                 display: inline-block;
                 width: max-content;
-                font-size: clamp(6rem, 29vw, 8.8rem);
+                font-size: clamp(9.5rem, 48vw, 13.5rem);
                 font-weight: 100;
-                line-height: 0.74;
+                line-height: 0.72;
                 letter-spacing: -0.06em;
                 color: rgba(255, 255, 255, 0.2);
                 text-transform: lowercase;
                 white-space: nowrap;
-                margin-top: -0.16em;
-                margin-left: -0.03em;
+                margin-top: -0.22em;
+                margin-left: -0.56em;
                 user-select: none;
                 pointer-events: none;
                 transform-origin: left top;
@@ -498,7 +505,7 @@
             .zune-pivot-bar {
                 position: relative;
                 z-index: 2;
-                margin-top: -1.15rem;
+                margin-top: -1.35rem;
                 display: flex;
                 align-items: center;
                 gap: 1.15rem;
@@ -536,11 +543,11 @@
                 font-size: 1.12rem;
                 font-weight: 200;
                 letter-spacing: -0.4px;
-                color: rgba(255, 255, 255, 0.42);
+                color: rgba(255, 255, 255, 0.34);
                 text-decoration: none;
                 text-transform: lowercase;
                 white-space: nowrap;
-                transition: color 0.2s ease;
+                transition: color 0.25s ease, opacity 0.25s ease;
             }
 
             .zune-pivot-tab.active {
@@ -1005,16 +1012,74 @@
 
     <!-- Page Transition Script -->
     <script>
-        // Mobile Zune Header Pivot Navigation
+        // Mobile Zune Header Pivot Navigation + Scroll-Spy
         (function() {
-            const tabs = document.querySelectorAll('.zune-pivot-tab');
+            const pivotBar = document.querySelector('.zune-pivot-bar');
+            const tabs = Array.from(document.querySelectorAll('.zune-pivot-tab'));
             const track = document.getElementById('presentation-track');
+            const specsEl = document.getElementById('shastra-specs');
+            const awardsEl = document.getElementById('shastra-awards');
+            const partnersEl = document.getElementById('shastra-partners');
+
+            let currentActiveKey = 'intro';
+            let spyRaf = false;
+
+            function setActivePivot(key) {
+                if (key === currentActiveKey) return;
+                currentActiveKey = key;
+                tabs.forEach(tab => {
+                    const isActive = tab.getAttribute('data-pivot') === key;
+                    tab.classList.toggle('active', isActive);
+                    if (isActive && pivotBar) {
+                        const targetLeft = tab.offsetLeft - (pivotBar.clientWidth / 2) + (tab.offsetWidth / 2);
+                        pivotBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+                    }
+                });
+            }
+
+            function updateActivePivotOnScroll() {
+                spyRaf = false;
+                if (window.innerWidth > 768) return;
+
+                const vh = window.innerHeight;
+                const docBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 24;
+                if (docBottom) {
+                    setActivePivot('shastra-partners');
+                    return;
+                }
+
+                const triggerY = vh * 0.48;
+                if (partnersEl && partnersEl.getBoundingClientRect().top <= triggerY) {
+                    setActivePivot('shastra-partners');
+                } else if (awardsEl && awardsEl.getBoundingClientRect().top <= triggerY) {
+                    setActivePivot('shastra-awards');
+                } else if (specsEl && specsEl.getBoundingClientRect().top <= vh * 0.58) {
+                    setActivePivot('shastra-specs');
+                } else if (track) {
+                    const rect = track.getBoundingClientRect();
+                    const totalDist = Math.max(1, track.offsetHeight - vh);
+                    const p = Math.max(0, Math.min(1, -rect.top / totalDist));
+                    setActivePivot(p >= 0.08 ? 'schematic' : 'intro');
+                }
+            }
+
+            function scheduleSpy() {
+                if (!spyRaf) {
+                    spyRaf = true;
+                    requestAnimationFrame(updateActivePivotOnScroll);
+                }
+            }
+
+            window.addEventListener('scroll', scheduleSpy, { passive: true });
+            window.addEventListener('resize', scheduleSpy, { passive: true });
+            window.addEventListener('load', updateActivePivotOnScroll);
+            requestAnimationFrame(updateActivePivotOnScroll);
+
             tabs.forEach(tab => {
                 tab.addEventListener('click', (e) => {
                     e.preventDefault();
                     const key = tab.getAttribute('data-pivot');
-                    tabs.forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
+                    setActivePivot(key);
 
                     if (key === 'intro') {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1024,7 +1089,7 @@
                     } else {
                         const target = document.getElementById(key);
                         if (target) {
-                            const y = target.getBoundingClientRect().top + window.scrollY - 110;
+                            const y = target.getBoundingClientRect().top + window.scrollY - 125;
                             window.scrollTo({ top: y, behavior: 'smooth' });
                         }
                     }
@@ -1060,11 +1125,11 @@
                     }
                     requestAnimationFrame(() => {
                         requestAnimationFrame(() => {
-                            croppedHeader.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), color 0.48s ease';
+                            croppedHeader.style.transition = 'transform 0.72s cubic-bezier(0.22, 1, 0.3, 1), color 0.65s ease';
                             croppedHeader.style.transform = 'translate3d(0, 0, 0) scale(1)';
                             croppedHeader.style.color = '';
                             if (track) {
-                                track.style.transition = 'opacity 0.42s ease';
+                                track.style.transition = 'opacity 0.58s cubic-bezier(0.22, 1, 0.3, 1)';
                                 track.style.opacity = '1';
                             }
                         });
