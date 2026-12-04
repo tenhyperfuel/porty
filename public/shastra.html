@@ -431,6 +431,33 @@
         }
 
         @media (max-width: 768px) {
+            @view-transition {
+                navigation: auto;
+            }
+
+            ::view-transition-old(root),
+            ::view-transition-new(root) {
+                animation-duration: 0.38s;
+                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            ::view-transition-group(zune-shastra-header) {
+                animation-duration: 0.48s;
+                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            ::view-transition-old(zune-shastra-header),
+            ::view-transition-new(zune-shastra-header) {
+                animation-duration: 0.48s;
+                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+                object-fit: contain;
+                object-position: left top;
+            }
+
+            .hero-logo-img {
+                view-transition-name: none !important;
+            }
+
             body > .back-link {
                 display: none !important;
             }
@@ -449,20 +476,10 @@
                 -webkit-tap-highlight-color: transparent;
             }
 
-            @keyframes zuneZoomHeader {
-                from {
-                    opacity: 0;
-                    transform: translateX(36px) scale(1.18);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateX(0) scale(1);
-                }
-            }
-
             /* Massive Zune HD Zoomed-In / Cropped Architectural Header */
             .zune-cropped-header {
-                display: block;
+                display: inline-block;
+                width: max-content;
                 font-size: clamp(6rem, 29vw, 8.8rem);
                 font-weight: 100;
                 line-height: 0.74;
@@ -475,7 +492,7 @@
                 user-select: none;
                 pointer-events: none;
                 transform-origin: left top;
-                animation: zuneZoomHeader 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                view-transition-name: zune-shastra-header;
             }
 
             .zune-pivot-bar {
@@ -1016,6 +1033,46 @@
         })();
 
         document.addEventListener("DOMContentLoaded", () => {
+            const isMobile = window.innerWidth <= 768;
+            const supportsCrossDocVT = 'onpageswap' in window;
+            if (isMobile && supportsCrossDocVT) return;
+
+            const track = document.getElementById('presentation-track');
+            const croppedHeader = document.querySelector('.zune-cropped-header');
+            const flipRaw = isMobile ? sessionStorage.getItem('zuneFlipHeader') : null;
+
+            if (isMobile && flipRaw && croppedHeader) {
+                sessionStorage.removeItem('zuneFlipHeader');
+                try {
+                    const data = JSON.parse(flipRaw);
+                    const dest = croppedHeader.getBoundingClientRect();
+                    const dx = data.left - dest.left;
+                    const dy = data.top - dest.top;
+                    const scale = data.width / Math.max(dest.width, 1);
+
+                    croppedHeader.style.transformOrigin = 'left top';
+                    croppedHeader.style.transition = 'none';
+                    croppedHeader.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+                    croppedHeader.style.color = '#ffffff';
+
+                    if (track) {
+                        track.style.opacity = '0';
+                    }
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            croppedHeader.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), color 0.48s ease';
+                            croppedHeader.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                            croppedHeader.style.color = '';
+                            if (track) {
+                                track.style.transition = 'opacity 0.42s ease';
+                                track.style.opacity = '1';
+                            }
+                        });
+                    });
+                    return;
+                } catch (_) {}
+            }
+
             document.body.style.opacity = 0;
             requestAnimationFrame(() => {
                 document.body.style.transition = "opacity 0.4s ease";
@@ -1027,13 +1084,31 @@
             link.addEventListener('click', function(e) {
                 const rawHref = this.getAttribute('href') || '';
                 if (this.hostname === window.location.hostname && !this.target && !this.hasAttribute('download') && !rawHref.startsWith('#')) {
+                    const isMobile = window.innerWidth <= 768;
+                    const supportsCrossDocVT = 'onpageswap' in window;
+                    if (isMobile && supportsCrossDocVT) {
+                        return; // Native CSS Cross-Document View Transition handles smooth morph back
+                    }
                     e.preventDefault();
                     const targetUrl = this.href;
-                    document.body.style.transition = "opacity 0.3s ease";
+                    if (isMobile && rawHref.includes('index.html')) {
+                        const croppedHeader = document.querySelector('.zune-cropped-header');
+                        if (croppedHeader) {
+                            const r = croppedHeader.getBoundingClientRect();
+                            sessionStorage.setItem('zuneFlipHeader', JSON.stringify({
+                                key: 'shastra',
+                                left: r.left,
+                                top: r.top,
+                                width: r.width,
+                                height: r.height
+                            }));
+                        }
+                    }
+                    document.body.style.transition = "opacity 0.28s ease";
                     document.body.style.opacity = 0;
                     setTimeout(() => {
                         window.location.href = targetUrl;
-                    }, 300);
+                    }, 280);
                 }
             });
         });

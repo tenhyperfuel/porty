@@ -251,6 +251,32 @@
         }
 
         @media (max-width: 768px) {
+            @view-transition {
+                navigation: auto;
+            }
+
+            ::view-transition-old(root),
+            ::view-transition-new(root) {
+                animation-duration: 0.38s;
+                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            ::view-transition-group(zune-shastra-header),
+            ::view-transition-group(zune-beglasses-header) {
+                animation-duration: 0.48s;
+                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            ::view-transition-old(zune-shastra-header),
+            ::view-transition-new(zune-shastra-header),
+            ::view-transition-old(zune-beglasses-header),
+            ::view-transition-new(zune-beglasses-header) {
+                animation-duration: 0.48s;
+                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+                object-fit: contain;
+                object-position: left top;
+            }
+
             html, body {
                 height: 100%;
                 height: 100dvh;
@@ -358,6 +384,14 @@
             .zune-menu-item.zune-zooming-out {
                 transform: scale(1.75) translateY(-8px) !important;
                 color: #ffffff !important;
+            }
+
+            .zune-menu-item[href="shastra.html"] .zune-menu-title {
+                view-transition-name: zune-shastra-header;
+            }
+
+            .zune-menu-item[href="be-glasses.html"] .zune-menu-title {
+                view-transition-name: zune-beglasses-header;
             }
 
             .zune-menu-item.is-static {
@@ -834,7 +868,45 @@
         }
     })();
 
+    // FLIP Fallback when browser lacks Cross-Document View Transitions
+    (function() {
+        const supportsCrossDocVT = 'onpageswap' in window;
+        if (window.innerWidth <= 768 && !supportsCrossDocVT) {
+            const raw = sessionStorage.getItem('zuneFlipHeader');
+            if (raw) {
+                sessionStorage.removeItem('zuneFlipHeader');
+                try {
+                    const data = JSON.parse(raw);
+                    const selector = data.key === 'shastra'
+                        ? '.zune-menu-item[href="shastra.html"] .zune-menu-title'
+                        : data.key === 'be-glasses'
+                            ? '.zune-menu-item[href="be-glasses.html"] .zune-menu-title'
+                            : null;
+                    const targetEl = selector ? document.querySelector(selector) : null;
+                    if (targetEl) {
+                        const dest = targetEl.getBoundingClientRect();
+                        const dx = data.left - dest.left;
+                        const dy = data.top - dest.top;
+                        const scale = data.width / Math.max(dest.width, 1);
+                        targetEl.style.transformOrigin = 'left top';
+                        targetEl.style.transition = 'none';
+                        targetEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+                        targetEl.style.color = 'rgba(255, 255, 255, 0.25)';
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                targetEl.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), color 0.48s ease';
+                                targetEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                                targetEl.style.color = '';
+                            });
+                        });
+                    }
+                } catch (_) {}
+            }
+        }
+    })();
+
     document.addEventListener("DOMContentLoaded", () => {
+        if (window.innerWidth <= 768 && ('onpageswap' in window)) return;
         document.body.style.opacity = 0;
         requestAnimationFrame(() => {
             document.body.style.transition = "opacity 0.4s ease";
@@ -845,16 +917,35 @@
     document.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', function(e) {
             if (this.hostname === window.location.hostname && !this.target && !this.hasAttribute('download')) {
+                const isMobile = window.innerWidth <= 768;
+                const supportsCrossDocVT = 'onpageswap' in window;
+                if (isMobile && supportsCrossDocVT) {
+                    return; // Native CSS Cross-Document View Transition handles smooth morph
+                }
                 e.preventDefault();
                 const targetUrl = this.href;
-                if (window.innerWidth <= 768 && this.classList.contains('zune-menu-item')) {
-                    this.classList.add('zune-zooming-out');
+                if (isMobile) {
+                    const hrefAttr = this.getAttribute('href') || '';
+                    const titleEl = this.querySelector('.zune-menu-title') || this;
+                    const r = titleEl.getBoundingClientRect();
+                    if (hrefAttr === 'shastra.html' || hrefAttr === 'be-glasses.html') {
+                        sessionStorage.setItem('zuneFlipHeader', JSON.stringify({
+                            key: hrefAttr === 'shastra.html' ? 'shastra' : 'be-glasses',
+                            left: r.left,
+                            top: r.top,
+                            width: r.width,
+                            height: r.height
+                        }));
+                    }
+                    if (this.classList.contains('zune-menu-item')) {
+                        this.classList.add('zune-zooming-out');
+                    }
                 }
-                document.body.style.transition = "opacity 0.3s ease";
+                document.body.style.transition = "opacity 0.28s ease";
                 document.body.style.opacity = 0;
                 setTimeout(() => {
                     window.location.href = targetUrl;
-                }, 300);
+                }, 280);
             }
         });
     });
