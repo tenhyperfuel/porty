@@ -59,7 +59,7 @@
         }
 
         .back-link:hover {
-            color: #00ffcc;
+            color: #ffffff;
             transform: translateX(-3px);
         }
 
@@ -177,7 +177,7 @@
             50% {
                 transform: translateY(7px);
                 opacity: 1;
-                color: #00ffcc;
+                color: #ffffff;
             }
         }
 
@@ -212,7 +212,7 @@
             font-size: 0.8rem;
             letter-spacing: 2.5px;
             text-transform: uppercase;
-            color: #00ffcc;
+            color: #888888;
             margin-bottom: 0.35rem;
             font-weight: 300;
             font-family: monospace;
@@ -476,7 +476,14 @@
             }
 
             .hero-logo-img {
+                display: none !important;
                 view-transition-name: none !important;
+            }
+
+            .hero-subtitle {
+                font-size: clamp(2.2rem, 8.5vw, 3rem);
+                color: #ffffff;
+                letter-spacing: -1.5px;
             }
 
             body > .back-link {
@@ -614,8 +621,8 @@
             <!-- Stage 2 & 3: Schematic Presentation Stage -->
             <div id="schematic-stage" class="schematic-stage">
                 <div class="schematic-header">
-                    <div class="stage-meta" id="stage-meta">overview</div>
-                    <h1 class="stage-title" id="stage-title">complex electrical design</h1>
+                    <div class="stage-meta" id="stage-meta">module 01</div>
+                    <h1 class="stage-title" id="stage-title">high-voltage traction &amp; drivetrain</h1>
                 </div>
 
                 <div class="schematic-viewport" id="schematic-viewport">
@@ -741,17 +748,18 @@
                 return;
             }
 
-            // Fixed Stations Configuration
-            const stations = [
-                {
-                    id: 'overview',
-                    meta: 'overview',
-                    title: 'complex electrical design',
-                    u: 0.50,
-                    v: 0.50,
-                    zoom: 1.15,
-                    vig: 0.0
-                },
+            // Fixed Stations Configuration (Desktop includes overview; Mobile starts at module 01)
+            const overviewStation = {
+                id: 'overview',
+                meta: 'overview',
+                title: 'complex electrical design',
+                u: 0.50,
+                v: 0.50,
+                zoom: 1.15,
+                vig: 0.0
+            };
+
+            const moduleStations = [
                 {
                     id: 'mod1',
                     meta: 'module 01',
@@ -790,6 +798,10 @@
                 }
             ];
 
+            function getStations() {
+                return window.innerWidth <= 768 ? moduleStations : [overviewStation, ...moduleStations];
+            }
+
             let targetProgress = 0;
             let currentProgress = 0;
             let isAnimating = false;
@@ -825,8 +837,15 @@
             }
 
             let activeStationIdx = -1;
+            let activeStationCount = -1;
 
-            function getStationIndex(p) {
+            function getStationIndex(p, count) {
+                if (count === 4) {
+                    if (p < 0.30) return 0;
+                    if (p < 0.54) return 1;
+                    if (p < 0.78) return 2;
+                    return 3;
+                }
                 if (p < 0.32) return 0;
                 if (p < 0.50) return 1;
                 if (p < 0.68) return 2;
@@ -835,10 +854,12 @@
             }
 
             function applyStation(idx, immediate) {
-                const st = stations[idx];
+                const list = getStations();
+                const st = list[idx];
                 if (!st) return;
 
                 activeStationIdx = idx;
+                activeStationCount = list.length;
                 vignette.style.opacity = st.vig.toFixed(3);
                 updateTitleText(st.title, st.meta);
 
@@ -848,7 +869,7 @@
                 const cH = viewport.clientHeight;
 
                 const scaleOverview = Math.min((cW * 0.96) / imgW, (cH * 0.90) / imgH);
-                const portraitBoost = (cW < cH && idx > 0) ? 1.35 : 1.0;
+                const portraitBoost = (cW < cH && st.id !== 'overview') ? 1.35 : 1.0;
                 const curScale = scaleOverview * st.zoom * portraitBoost;
 
                 const xTarget = (cW - imgW) / 2 + st.u * imgW;
@@ -912,8 +933,9 @@
                 const scrolled = -rect.top;
                 targetProgress = Math.max(0, Math.min(1, scrolled / totalDist));
 
-                const nextStationIdx = getStationIndex(targetProgress);
-                if (nextStationIdx !== activeStationIdx) {
+                const list = getStations();
+                const nextStationIdx = getStationIndex(targetProgress, list.length);
+                if (nextStationIdx !== activeStationIdx || list.length !== activeStationCount) {
                     applyStation(nextStationIdx, false);
                 }
 
@@ -928,21 +950,24 @@
             window.addEventListener('resize', () => {
                 onScroll();
                 renderStageOpacities(currentProgress);
-                applyStation(activeStationIdx >= 0 ? activeStationIdx : 0, true);
+                const list = getStations();
+                applyStation(getStationIndex(targetProgress, list.length), true);
             }, { passive: true });
 
             window.addEventListener('load', () => {
                 onScroll();
                 currentProgress = targetProgress;
                 renderStageOpacities(currentProgress);
-                applyStation(getStationIndex(targetProgress), true);
+                const list = getStations();
+                applyStation(getStationIndex(targetProgress, list.length), true);
             });
 
             requestAnimationFrame(() => {
                 onScroll();
                 currentProgress = targetProgress;
                 renderStageOpacities(currentProgress);
-                applyStation(getStationIndex(targetProgress), true);
+                const list = getStations();
+                applyStation(getStationIndex(targetProgress, list.length), true);
             });
         })();
     </script>
