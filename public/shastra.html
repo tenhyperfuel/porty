@@ -743,7 +743,7 @@
                     title: 'complex electrical design',
                     u: 0.50,
                     v: 0.50,
-                    zoom: 1.0,
+                    zoom: 1.15,
                     vig: 0.0
                 },
                 {
@@ -752,7 +752,7 @@
                     title: 'high-voltage traction & drivetrain',
                     u: 0.270,
                     v: 0.366,
-                    zoom: 2.70,
+                    zoom: 3.85,
                     vig: 1.0
                 },
                 {
@@ -761,7 +761,7 @@
                     title: 'vehicle control & safety loop',
                     u: 0.193,
                     v: 0.638,
-                    zoom: 2.80,
+                    zoom: 4.00,
                     vig: 1.0
                 },
                 {
@@ -770,7 +770,7 @@
                     title: 'auxiliary mcu & 12v lighting',
                     u: 0.730,
                     v: 0.288,
-                    zoom: 2.60,
+                    zoom: 3.70,
                     vig: 1.0
                 },
                 {
@@ -779,7 +779,7 @@
                     title: 'dashboard telemetry & can gateway',
                     u: 0.688,
                     v: 0.673,
-                    zoom: 2.70,
+                    zoom: 3.85,
                     vig: 1.0
                 }
             ];
@@ -841,8 +841,9 @@
                 const cW = viewport.clientWidth;
                 const cH = viewport.clientHeight;
 
-                const scaleOverview = Math.min((cW * 0.88) / imgW, (cH * 0.82) / imgH);
-                const curScale = scaleOverview * st.zoom;
+                const scaleOverview = Math.min((cW * 0.96) / imgW, (cH * 0.90) / imgH);
+                const portraitBoost = (cW < cH && idx > 0) ? 1.35 : 1.0;
+                const curScale = scaleOverview * st.zoom * portraitBoost;
 
                 const xTarget = (cW - imgW) / 2 + st.u * imgW;
                 const yTarget = (cH - imgH) / 2 + st.v * imgH;
