@@ -264,84 +264,52 @@
                 display: block;
                 width: calc(100% + 2.75rem);
                 margin: -2rem -2rem 1.5rem -0.75rem;
-                background: #000000;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+                padding-bottom: 0.5rem;
+                background: transparent;
                 font-family: 'Segoe WP', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
                 position: relative;
                 z-index: 120;
+                overflow: hidden;
                 -webkit-tap-highlight-color: transparent;
             }
 
-            .zune-sub-accent {
-                width: 100%;
-                height: 2px;
-                background: linear-gradient(90deg, #d8417e 0%, #e66e24 60%, #1a1a1a 100%);
+            @keyframes zuneZoomHeader {
+                from {
+                    opacity: 0;
+                    transform: translateX(36px) scale(1.18);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0) scale(1);
+                }
             }
 
-            .zune-sub-status {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 0.7rem 1.25rem 0.25rem 1.25rem;
-                font-size: 0.72rem;
-                letter-spacing: 0.08em;
-                color: #767676;
-                text-transform: lowercase;
-                font-weight: 300;
-            }
-
-            .zune-sub-back {
-                color: #a0a0a0;
-                text-decoration: none;
-                display: inline-flex;
-                align-items: center;
-                gap: 0.35rem;
-                transition: color 0.2s ease, transform 0.15s ease;
-            }
-
-            .zune-sub-back:active {
-                color: #d8417e;
-                transform: translateX(-3px);
-            }
-
-            .zune-sub-status-right {
-                display: flex;
-                align-items: center;
-                gap: 0.55rem;
-                font-variant-numeric: tabular-nums;
-            }
-
-            .zune-sub-title-row {
-                padding: 0.35rem 1.25rem 0.45rem 1.25rem;
-                display: flex;
-                align-items: baseline;
-                gap: 0.65rem;
-                overflow: hidden;
-            }
-
-            .zune-sub-title {
-                font-size: 2.75rem;
+            /* Massive Zune HD Zoomed-In / Cropped Architectural Header */
+            .zune-cropped-header {
+                display: block;
+                font-size: clamp(5.5rem, 26vw, 8.2rem);
                 font-weight: 100;
-                line-height: 0.98;
-                letter-spacing: -1.8px;
-                color: #ffffff;
+                line-height: 0.74;
+                letter-spacing: -0.06em;
+                color: rgba(255, 255, 255, 0.22);
                 text-transform: lowercase;
                 white-space: nowrap;
-            }
-
-            .zune-sub-tag {
-                font-size: 0.78rem;
-                font-weight: 300;
-                color: #6f6f6f;
-                letter-spacing: 0.02em;
-                white-space: nowrap;
+                margin-top: -0.16em;
+                margin-left: -0.03em;
+                user-select: none;
+                pointer-events: none;
+                transform-origin: left top;
+                animation: zuneZoomHeader 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             }
 
             .zune-pivot-bar {
+                position: relative;
+                z-index: 2;
+                margin-top: -1.15rem;
                 display: flex;
                 align-items: center;
-                gap: 1.25rem;
-                padding: 0.35rem 1.25rem 0.8rem 1.25rem;
+                gap: 1.2rem;
+                padding: 0 1.25rem 0.25rem 0.75rem;
                 overflow-x: auto;
                 scrollbar-width: none;
             }
@@ -350,16 +318,31 @@
                 display: none;
             }
 
+            .zune-sub-back {
+                color: rgba(255, 255, 255, 0.65);
+                text-decoration: none;
+                font-size: 1.2rem;
+                font-weight: 200;
+                line-height: 1;
+                flex: 0 0 auto;
+                transition: color 0.2s ease, transform 0.15s ease;
+            }
+
+            .zune-sub-back:active {
+                color: #ffffff;
+                transform: translateX(-3px);
+            }
+
             .zune-pivot-tab {
                 background: none;
                 border: none;
                 font-family: inherit;
                 padding: 0;
                 cursor: pointer;
-                font-size: 1.05rem;
+                font-size: 1.15rem;
                 font-weight: 200;
-                letter-spacing: -0.3px;
-                color: #626262;
+                letter-spacing: -0.4px;
+                color: rgba(255, 255, 255, 0.48);
                 text-decoration: none;
                 text-transform: lowercase;
                 white-space: nowrap;
@@ -391,25 +374,11 @@
         <a href="index.html" class="back-link" id="header-back" style="position: absolute; top: -1.5rem; left: 0; font-size: 1.5rem; color: rgba(255,255,255,0.7); text-decoration: none; z-index: 10;">←</a>
         <img src="assets/beglasses-logo.png" class="hero-logo" alt="be.glasses" style="margin-bottom: 1rem; margin-top: 2.5rem;">
 
-        <!-- Mobile-Only Zune HD Subpage Header -->
+        <!-- Mobile-Only Zune HD Zoomed-In Cropped Header -->
         <div class="zune-sub-header" id="zuneSubHeader">
-            <div class="zune-sub-accent"></div>
-            <div class="zune-sub-status">
-                <a href="index.html" class="zune-sub-back">← index</a>
-                <div class="zune-sub-status-right">
-                    <span id="zuneClock">00:00</span>
-                    <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
-                        <rect x="0.5" y="0.5" width="14.5" height="9" stroke="#8a8a8a" stroke-width="1"/>
-                        <rect x="2" y="2" width="10" height="6" fill="#d8417e"/>
-                        <rect x="15.5" y="3" width="2" height="4" fill="#8a8a8a"/>
-                    </svg>
-                </div>
-            </div>
-            <div class="zune-sub-title-row">
-                <span class="zune-sub-title">be.glasses</span>
-                <span class="zune-sub-tag">visual aid</span>
-            </div>
+            <span class="zune-cropped-header" aria-hidden="true">be.glasses</span>
             <nav class="zune-pivot-bar" aria-label="page sections">
+                <a href="index.html" class="zune-sub-back" aria-label="Back to home">←</a>
                 <button type="button" class="zune-pivot-tab active" data-target="overview">overview</button>
                 <button type="button" class="zune-pivot-tab" data-target="hardware">hardware</button>
                 <button type="button" class="zune-pivot-tab" data-target="principles">principles</button>
@@ -520,17 +489,8 @@
         });
     </script>
 <script>
-    // Mobile Zune Header Clock & Pivot Tab Smooth Scroll
+    // Mobile Zune Header Pivot Tab Smooth Scroll
     (function() {
-        const clockEl = document.getElementById('zuneClock');
-        function updateClock() {
-            if (!clockEl) return;
-            const now = new Date();
-            clockEl.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-        }
-        updateClock();
-        setInterval(updateClock, 15000);
-
         const tabs = document.querySelectorAll('.zune-pivot-tab');
         tabs.forEach(tab => {
             tab.addEventListener('click', (e) => {
