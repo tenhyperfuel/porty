@@ -401,10 +401,10 @@
             <nav class="zune-pivot-bar" aria-label="page sections">
                 <a href="index.html" class="zune-sub-back" aria-label="Back to home">←</a>
                 <button type="button" class="zune-pivot-tab active" data-target="overview">overview</button>
-                <button type="button" class="zune-pivot-tab" data-target="hardware">hardware</button>
-                <button type="button" class="zune-pivot-tab" data-target="principles">principles</button>
+                <button type="button" class="zune-pivot-tab" data-target="hardware">hardware architecture</button>
+                <button type="button" class="zune-pivot-tab" data-target="principles">system principles</button>
                 <button type="button" class="zune-pivot-tab" data-target="applications">applications</button>
-                <button type="button" class="zune-pivot-tab" data-target="future">future</button>
+                <button type="button" class="zune-pivot-tab" data-target="future">conclusion &amp; future</button>
             </nav>
         </div>
     </header>
@@ -519,7 +519,9 @@
                 const id = tab.getAttribute('data-target');
                 const el = document.getElementById(id);
                 if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    const padTop = el.tagName === 'SECTION' ? (parseFloat(getComputedStyle(el).paddingTop) || 0) : 0;
+                    const y = el.getBoundingClientRect().top + window.scrollY + padTop - 20;
+                    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
                     tabs.forEach(t => t.classList.remove('active'));
                     tab.classList.add('active');
                 }

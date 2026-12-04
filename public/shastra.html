@@ -575,10 +575,10 @@
         <nav class="zune-pivot-bar" aria-label="page sections">
             <a href="index.html" class="zune-sub-back" aria-label="Back to home">←</a>
             <button type="button" class="zune-pivot-tab active" data-pivot="intro">intro</button>
-            <button type="button" class="zune-pivot-tab" data-pivot="schematic">schematic</button>
-            <button type="button" class="zune-pivot-tab" data-pivot="shastra-specs">specs</button>
+            <button type="button" class="zune-pivot-tab" data-pivot="schematic">electrical design</button>
+            <button type="button" class="zune-pivot-tab" data-pivot="shastra-specs">project overview</button>
             <button type="button" class="zune-pivot-tab" data-pivot="shastra-awards">awards</button>
-            <button type="button" class="zune-pivot-tab" data-pivot="shastra-partners">partners</button>
+            <button type="button" class="zune-pivot-tab" data-pivot="shastra-partners">sponsors &amp; partners</button>
         </nav>
     </header>
 
@@ -1020,8 +1020,11 @@
                     } else {
                         const target = document.getElementById(key);
                         if (target) {
-                            const y = target.getBoundingClientRect().top + window.scrollY - 125;
-                            window.scrollTo({ top: y, behavior: 'smooth' });
+                            const headerEl = document.getElementById('zuneSubHeader');
+                            const headerH = headerEl ? headerEl.getBoundingClientRect().height : 112;
+                            const padTop = parseFloat(getComputedStyle(target).paddingTop) || 0;
+                            const y = target.getBoundingClientRect().top + window.scrollY + padTop - headerH - 12;
+                            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
                         }
                     }
                 });
