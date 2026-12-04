@@ -242,6 +242,11 @@
             justify-content: center;
             transform-origin: 0 0;
             will-change: transform;
+            transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .schematic-canvas.no-transition {
+            transition: none !important;
         }
 
         .schematic-canvas img {
@@ -269,7 +274,7 @@
             opacity: 0;
             will-change: opacity;
             z-index: 15;
-            transition: opacity 0.15s linear;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         @media (max-width: 768px) {
@@ -813,8 +818,50 @@
                 }, 160);
             }
 
-            function calculateTimeline(p) {
-                // 1. Stage Opacities
+            let activeStationIdx = -1;
+
+            function getStationIndex(p) {
+                if (p < 0.32) return 0;
+                if (p < 0.50) return 1;
+                if (p < 0.68) return 2;
+                if (p < 0.85) return 3;
+                return 4;
+            }
+
+            function applyStation(idx, immediate) {
+                const st = stations[idx];
+                if (!st) return;
+
+                activeStationIdx = idx;
+                vignette.style.opacity = st.vig.toFixed(3);
+                updateTitleText(st.title, st.meta);
+
+                const imgW = 1587.36;
+                const imgH = 1122.53;
+                const cW = viewport.clientWidth;
+                const cH = viewport.clientHeight;
+
+                const scaleOverview = Math.min((cW * 0.88) / imgW, (cH * 0.82) / imgH);
+                const curScale = scaleOverview * st.zoom;
+
+                const xTarget = (cW - imgW) / 2 + st.u * imgW;
+                const yTarget = (cH - imgH) / 2 + st.v * imgH;
+
+                const pointX = cW / 2 - xTarget * curScale;
+                const pointY = cH / 2 - yTarget * curScale;
+
+                if (immediate) {
+                    canvas.classList.add('no-transition');
+                }
+                canvas.style.transform = `translate3d(${pointX.toFixed(1)}px, ${pointY.toFixed(1)}px, 0) scale(${curScale.toFixed(4)})`;
+                if (immediate) {
+                    // Force reflow before re-enabling transitions
+                    void canvas.offsetWidth;
+                    canvas.classList.remove('no-transition');
+                }
+            }
+
+            function renderStageOpacities(p) {
                 let heroOp = 1.0;
                 if (p <= 0.06) {
                     heroOp = 1.0;
@@ -824,153 +871,28 @@
                     heroOp = 0.0;
                 }
 
-                let schemOp = 0.0;
-                if (p <= 0.06) {
-                    schemOp = 0.0;
-                } else if (p < 0.16) {
-                    schemOp = smoothstep(0.06, 0.16, p);
-                } else {
-                    schemOp = 1.0;
-                }
+                let schemOp = 1.0 - heroOp;
 
-                // 2. Camera Coordinates, Vignette, and Titles
-                let u, v, zoom, vig, targetTitle, targetMeta;
+                heroStage.style.opacity = heroOp.toFixed(3);
+                heroStage.style.pointerEvents = heroOp > 0.05 ? 'auto' : 'none';
 
-                if (p <= 0.26) {
-                    // Hold Station 0: Overview
-                    u = stations[0].u;
-                    v = stations[0].v;
-                    zoom = stations[0].zoom;
-                    vig = 0.0;
-                    targetTitle = stations[0].title;
-                    targetMeta = stations[0].meta;
-                } else if (p < 0.38) {
-                    // Transition Overview -> Module 1
-                    const f = smoothstep(0.26, 0.38, p);
-                    u = stations[0].u + (stations[1].u - stations[0].u) * f;
-                    v = stations[0].v + (stations[1].v - stations[0].v) * f;
-                    zoom = stations[0].zoom + (stations[1].zoom - stations[0].zoom) * f;
-                    vig = f;
-                    const st = f >= 0.5 ? stations[1] : stations[0];
-                    targetTitle = st.title;
-                    targetMeta = st.meta;
-                } else if (p <= 0.48) {
-                    // Hold Module 1
-                    u = stations[1].u;
-                    v = stations[1].v;
-                    zoom = stations[1].zoom;
-                    vig = 1.0;
-                    targetTitle = stations[1].title;
-                    targetMeta = stations[1].meta;
-                } else if (p < 0.60) {
-                    // Transition Module 1 -> Module 2
-                    const f = smoothstep(0.48, 0.60, p);
-                    u = stations[1].u + (stations[2].u - stations[1].u) * f;
-                    v = stations[1].v + (stations[2].v - stations[1].v) * f;
-                    zoom = stations[1].zoom + (stations[2].zoom - stations[1].zoom) * f;
-                    vig = 1.0;
-                    const st = f >= 0.5 ? stations[2] : stations[1];
-                    targetTitle = st.title;
-                    targetMeta = st.meta;
-                } else if (p <= 0.70) {
-                    // Hold Module 2
-                    u = stations[2].u;
-                    v = stations[2].v;
-                    zoom = stations[2].zoom;
-                    vig = 1.0;
-                    targetTitle = stations[2].title;
-                    targetMeta = stations[2].meta;
-                } else if (p < 0.82) {
-                    // Transition Module 2 -> Module 3
-                    const f = smoothstep(0.70, 0.82, p);
-                    u = stations[2].u + (stations[3].u - stations[2].u) * f;
-                    v = stations[2].v + (stations[3].v - stations[2].v) * f;
-                    zoom = stations[2].zoom + (stations[3].zoom - stations[2].zoom) * f;
-                    vig = 1.0;
-                    const st = f >= 0.5 ? stations[3] : stations[2];
-                    targetTitle = st.title;
-                    targetMeta = st.meta;
-                } else if (p <= 0.90) {
-                    // Hold Module 3
-                    u = stations[3].u;
-                    v = stations[3].v;
-                    zoom = stations[3].zoom;
-                    vig = 1.0;
-                    targetTitle = stations[3].title;
-                    targetMeta = stations[3].meta;
-                } else if (p < 0.97) {
-                    // Transition Module 3 -> Module 4
-                    const f = smoothstep(0.90, 0.97, p);
-                    u = stations[3].u + (stations[4].u - stations[3].u) * f;
-                    v = stations[3].v + (stations[4].v - stations[3].v) * f;
-                    zoom = stations[3].zoom + (stations[4].zoom - stations[3].zoom) * f;
-                    vig = 1.0;
-                    const st = f >= 0.5 ? stations[4] : stations[3];
-                    targetTitle = st.title;
-                    targetMeta = st.meta;
-                } else {
-                    // Hold Module 4
-                    u = stations[4].u;
-                    v = stations[4].v;
-                    zoom = stations[4].zoom;
-                    vig = 1.0;
-                    targetTitle = stations[4].title;
-                    targetMeta = stations[4].meta;
-                }
-
-                return { heroOp, schemOp, u, v, zoom, vig, targetTitle, targetMeta };
-            }
-
-            function renderFrame(p) {
-                const state = calculateTimeline(p);
-
-                // Apply Hero Stage Opacity
-                heroStage.style.opacity = state.heroOp.toFixed(3);
-                heroStage.style.pointerEvents = state.heroOp > 0.05 ? 'auto' : 'none';
-
-                // Apply Schematic Stage Opacity
-                schemStage.style.opacity = state.schemOp.toFixed(3);
-                if (state.schemOp > 0.05) {
+                schemStage.style.opacity = schemOp.toFixed(3);
+                if (schemOp > 0.05) {
                     schemStage.classList.add('active');
                 } else {
                     schemStage.classList.remove('active');
                 }
-
-                // Apply Vignette Opacity
-                vignette.style.opacity = state.vig.toFixed(3);
-
-                // Update Header Titles
-                updateTitleText(state.targetTitle, state.targetMeta);
-
-                // Compute Camera Translation & Zoom
-                const imgW = 1587.36;
-                const imgH = 1122.53;
-                const cW = viewport.clientWidth;
-                const cH = viewport.clientHeight;
-
-                // Scale factor for overview to fit comfortably within viewport bounds
-                const scaleOverview = Math.min((cW * 0.88) / imgW, (cH * 0.82) / imgH);
-                const curScale = scaleOverview * state.zoom;
-
-                // Target (u, v) centered within the container
-                const xTarget = (cW - imgW) / 2 + state.u * imgW;
-                const yTarget = (cH - imgH) / 2 + state.v * imgH;
-
-                const pointX = cW / 2 - xTarget * curScale;
-                const pointY = cH / 2 - yTarget * curScale;
-
-                canvas.style.transform = `translate3d(${pointX.toFixed(1)}px, ${pointY.toFixed(1)}px, 0) scale(${curScale.toFixed(4)})`;
             }
 
             function animationLoop() {
                 const diff = targetProgress - currentProgress;
                 if (Math.abs(diff) < 0.0003) {
                     currentProgress = targetProgress;
-                    renderFrame(currentProgress);
+                    renderStageOpacities(currentProgress);
                     isAnimating = false;
                 } else {
-                    currentProgress += diff * 0.085; // Refined damping factor
-                    renderFrame(currentProgress);
+                    currentProgress += diff * 0.085;
+                    renderStageOpacities(currentProgress);
                     requestAnimationFrame(animationLoop);
                 }
             }
@@ -983,6 +905,11 @@
                 const scrolled = -rect.top;
                 targetProgress = Math.max(0, Math.min(1, scrolled / totalDist));
 
+                const nextStationIdx = getStationIndex(targetProgress);
+                if (nextStationIdx !== activeStationIdx) {
+                    applyStation(nextStationIdx, false);
+                }
+
                 if (!isAnimating) {
                     isAnimating = true;
                     requestAnimationFrame(animationLoop);
@@ -993,19 +920,22 @@
             window.addEventListener('scroll', onScroll, { passive: true });
             window.addEventListener('resize', () => {
                 onScroll();
-                renderFrame(currentProgress);
+                renderStageOpacities(currentProgress);
+                applyStation(activeStationIdx >= 0 ? activeStationIdx : 0, true);
             }, { passive: true });
 
             window.addEventListener('load', () => {
                 onScroll();
                 currentProgress = targetProgress;
-                renderFrame(currentProgress);
+                renderStageOpacities(currentProgress);
+                applyStation(getStationIndex(targetProgress), true);
             });
 
             requestAnimationFrame(() => {
                 onScroll();
                 currentProgress = targetProgress;
-                renderFrame(currentProgress);
+                renderStageOpacities(currentProgress);
+                applyStation(getStationIndex(targetProgress), true);
             });
         })();
     </script>
