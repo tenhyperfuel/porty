@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="view-transition" content="same-origin">
     <title>be.glasses | visual aid</title>
+    <script>
+        (function() {
+            if (window.innerWidth <= 768 && !('onpageswap' in window)) {
+                var fromHome = false;
+                try {
+                    fromHome = !!sessionStorage.getItem('zuneFlipHeader') ||
+                        (document.referrer && (document.referrer.endsWith('/') || document.referrer.includes('index.html')));
+                } catch (_) {}
+                if (fromHome) {
+                    document.documentElement.classList.add('zune-enter-black');
+                }
+            }
+        })();
+    </script>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
     <style>
         model-viewer {
@@ -65,11 +79,18 @@
         }
 
         html, body {
-            background-color: #ba2f2d; /* Primary deep red matching the logo */
+            background-color: #260707; /* Much darker deep crimson */
             color: #ffffff;
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             font-weight: 100;
             scroll-behavior: smooth;
+            transition: background-color 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html.zune-enter-black,
+        html.zune-enter-black body {
+            background-color: #000000 !important;
+            transition: none !important;
         }
 
         body {
@@ -119,7 +140,7 @@
         }
 
         .back-link:hover {
-            color: #1e1e1e; /* Dark accent */
+            color: #ffffff;
         }
 
         @media (max-width: 1350px) {
@@ -161,7 +182,7 @@
             font-size: 1.5rem;
             font-weight: 300;
             margin-bottom: 1rem;
-            color: #1e1e1e; /* Dark accent */
+            color: #ffffff;
         }
 
         p, li {
@@ -225,7 +246,7 @@
         .specs-list li:hover {
             color: #ffffff;
             padding-left: 1rem;
-            border-bottom-color: #1e1e1e;
+            border-bottom-color: rgba(217, 83, 79, 0.55);
         }
 
         /* Info Cards */
@@ -239,7 +260,7 @@
 
         .info-card:hover {
             transform: translateY(-5px);
-            border-color: rgba(30, 30, 30, 0.5); /* Hover tint dark */
+            border-color: rgba(217, 83, 79, 0.45);
         }
 
         .info-card h3 {
@@ -275,8 +296,8 @@
         }
 
         .pipeline-node.is-core {
-            border-color: rgba(30, 30, 30, 0.75);
-            background: rgba(30, 30, 30, 0.28);
+            border-color: rgba(217, 83, 79, 0.5);
+            background: rgba(217, 83, 79, 0.10);
         }
 
         .pipeline-step {
@@ -318,7 +339,7 @@
 
         .metric-pill {
             padding: 1rem 1.1rem;
-            border-left: 2px solid #1e1e1e;
+            border-left: 2px solid #d9534f;
             background: rgba(255, 255, 255, 0.03);
         }
 
@@ -346,7 +367,7 @@
 
         .spec-icon {
             flex: 0 0 auto;
-            color: #1e1e1e;
+            color: #d9534f;
             margin-top: 0.2rem;
         }
 
@@ -435,13 +456,17 @@
                 navigation: auto;
             }
 
+            ::view-transition {
+                background-color: #000000;
+            }
+
             ::view-transition-old(root) {
-                animation-duration: 0.35s;
+                animation-duration: 0.55s;
                 animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
             }
 
             ::view-transition-new(root) {
-                animation-duration: 0.62s;
+                animation-duration: 0.85s;
                 animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
             }
 
@@ -651,23 +676,23 @@
                 <ul class="specs-list" style="margin-bottom: 3rem;">
                     <li>
                         <svg class="spec-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-                        <div><strong style="color: #1e1e1e;">Raspberry Pi Zero 2W:</strong> 1GHz quad-core SBC (512MB RAM) handling camera capture, audio I/O, and local wireless link to the iPhone edge host.</div>
+                        <div><strong style="color: #ffffff;">Raspberry Pi Zero 2W:</strong> 1GHz quad-core SBC (512MB RAM) handling camera capture, audio I/O, and local wireless link to the iPhone edge host.</div>
                     </li>
                     <li>
                         <svg class="spec-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                        <div><strong style="color: #1e1e1e;">Pi Camera v1.3 - 5MP:</strong> Captures real-time POV frames and streams them to the iPhone for on-device inference.</div>
+                        <div><strong style="color: #ffffff;">Pi Camera v1.3 - 5MP:</strong> Captures real-time POV frames and streams them to the iPhone for on-device inference.</div>
                     </li>
                     <li>
                         <svg class="spec-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
-                        <div><strong style="color: #1e1e1e;">Battery Management System:</strong> 1000mAh Li-Po + BMS chip + 5V boost converter for safe, portable power.</div>
+                        <div><strong style="color: #ffffff;">Battery Management System:</strong> 1000mAh Li-Po + BMS chip + 5V boost converter for safe, portable power.</div>
                     </li>
                     <li>
                         <svg class="spec-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-                        <div><strong style="color: #1e1e1e;">Headset &amp; Microphone:</strong> Bluetooth headphones for TTS output and a MAK Wireless USB Mic for voice commands.</div>
+                        <div><strong style="color: #ffffff;">Headset &amp; Microphone:</strong> Bluetooth headphones for TTS output and a MAK Wireless USB Mic for voice commands.</div>
                     </li>
                     <li>
                         <svg class="spec-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                        <div><strong style="color: #1e1e1e;">3D Printed Chassis:</strong> Lightweight PET filament enclosure built in 1st-semester ECE.</div>
+                        <div><strong style="color: #ffffff;">3D Printed Chassis:</strong> Lightweight PET filament enclosure built in 1st-semester ECE.</div>
                     </li>
                 </ul>
                 <div style="border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 3rem; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
@@ -717,28 +742,28 @@
                     <span class="card-icon" aria-hidden="true">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                     </span>
-                    <h3 style="color: #1e1e1e;">Object Recognition</h3>
+                    <h3>Object Recognition</h3>
                     <p>Identifies 100+ everyday objects offline in milliseconds via Core ML.</p>
                 </div>
                 <div class="info-card">
                     <span class="card-icon" aria-hidden="true">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </span>
-                    <h3 style="color: #1e1e1e;">Support &amp; Safety</h3>
+                    <h3>Support &amp; Safety</h3>
                     <p>On-device human presence detection alerts the wearer when someone enters the room.</p>
                 </div>
                 <div class="info-card">
                     <span class="card-icon" aria-hidden="true">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
                     </span>
-                    <h3 style="color: #1e1e1e;">Text &amp; Currency</h3>
+                    <h3>Text &amp; Currency</h3>
                     <p>Reads public signage, labels, and currency denominations offline anywhere.</p>
                 </div>
                 <div class="info-card">
                     <span class="card-icon" aria-hidden="true">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
                     </span>
-                    <h3 style="color: #1e1e1e;">Emotion Detection</h3>
+                    <h3>Emotion Detection</h3>
                     <p>Recognizes facial expressions locally to convey conversational cues in real time.</p>
                 </div>
             </div>
@@ -747,7 +772,7 @@
         <!-- 4. Future -->
         <section id="future" style="padding-bottom: 3rem;">
             <h2>Future</h2>
-            <p style="margin-bottom: 2.5rem; max-width: 720px; border-left: 2px solid #1e1e1e; padding-left: 1rem;">
+            <p style="margin-bottom: 2.5rem; max-width: 720px; border-left: 2px solid #d9534f; padding-left: 1rem;">
                 <em>“Together, we’re not just building glasses; we’re building independence.”</em>
             </p>
 
@@ -825,6 +850,14 @@
         const isMobile = window.innerWidth <= 768;
         const supportsCrossDocVT = 'onpageswap' in window;
         if (isMobile && supportsCrossDocVT) return;
+
+        if (document.documentElement.classList.contains('zune-enter-black')) {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    document.documentElement.classList.remove('zune-enter-black');
+                });
+            });
+        }
 
         const container = document.querySelector('.container');
         const croppedHeader = document.querySelector('.zune-cropped-header');
