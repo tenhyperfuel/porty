@@ -249,23 +249,52 @@
             border-bottom-color: rgba(217, 83, 79, 0.55);
         }
 
-        /* Info Cards */
+        /* Info Cards (Applications) */
         .info-card {
-            padding: 2rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.02);
-            transition: transform 0.3s ease, border-color 0.3s ease;
-            border-radius: 8px;
+            padding: 1.75rem 1.5rem;
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(0, 0, 0, 0.24);
+            transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+            border-radius: 0;
         }
 
         .info-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(217, 83, 79, 0.45);
+            transform: translateY(-3px);
+            border-top-color: #d9534f;
+            background: rgba(0, 0, 0, 0.36);
         }
 
         .info-card h3 {
             color: #ffffff;
             font-weight: 300;
+        }
+
+        /* Single Edge-to-Edge Principles Panel */
+        .principles-panel {
+            width: calc(100% + 2.75rem);
+            margin: 0.5rem -2rem 0 -0.75rem;
+            background: rgba(0, 0, 0, 0.38);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .principle-col {
+            padding: 2.5rem 2.25rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .principle-col:first-child {
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .principle-col h3 {
+            color: #ffffff;
+            font-weight: 300;
+            margin-bottom: 0.75rem;
         }
 
         /* Concise Visual Components */
@@ -281,23 +310,25 @@
             display: grid;
             grid-template-columns: 1fr auto 1fr auto 1fr;
             gap: 1rem;
-            align-items: center;
+            align-items: stretch;
             margin-bottom: 3.5rem;
         }
 
         .pipeline-node {
-            padding: 1.35rem 1.4rem;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(0, 0, 0, 0.14);
-            border-radius: 8px;
+            padding: 1.4rem 1.4rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 2px solid rgba(255, 255, 255, 0.22);
+            background: rgba(0, 0, 0, 0.24);
+            border-radius: 0;
             display: flex;
             flex-direction: column;
             gap: 0.55rem;
         }
 
         .pipeline-node.is-core {
-            border-color: rgba(217, 83, 79, 0.5);
-            background: rgba(217, 83, 79, 0.10);
+            border-color: rgba(217, 83, 79, 0.28);
+            border-top: 2px solid #d9534f;
+            background: rgba(0, 0, 0, 0.38);
         }
 
         .pipeline-step {
@@ -386,26 +417,35 @@
         }
 
         .tech-tag {
-            font-size: 0.78rem;
-            letter-spacing: 0.5px;
-            padding: 0.28rem 0.65rem;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 999px;
-            color: #f0f0f0;
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 0.28rem 0.6rem;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 0;
+            color: #e6e6e6;
         }
 
         .roadmap-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.25rem;
+            gap: 1rem;
             margin-top: 1rem;
         }
 
         .roadmap-item {
-            padding: 1.35rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.02);
-            border-radius: 8px;
+            padding: 1.35rem 1.4rem;
+            border: none;
+            border-left: 2px solid rgba(255, 255, 255, 0.16);
+            background: rgba(0, 0, 0, 0.24);
+            border-radius: 0;
+            transition: border-color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .roadmap-item:hover {
+            border-left-color: #d9534f;
+            background: rgba(0, 0, 0, 0.36);
         }
 
         .roadmap-item h4 {
@@ -424,6 +464,16 @@
         }
 
         @media (max-width: 768px) {
+            .principles-panel {
+                grid-template-columns: 1fr;
+            }
+            .principle-col {
+                padding: 1.75rem 1.25rem;
+            }
+            .principle-col:first-child {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
             .edge-pipeline {
                 grid-template-columns: 1fr;
                 gap: 0.75rem;
@@ -701,10 +751,10 @@
             </div>
 
             <h2 id="principles" style="margin-top: 2rem;">Principles</h2>
-            <div class="grid-2">
-                <div class="info-card">
+            <div class="principles-panel">
+                <div class="principle-col">
                     <span class="card-icon" aria-hidden="true">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
                     </span>
                     <h3>On-Device Edge Vision</h3>
                     <p>Frames go straight to the iPhone Neural Engine — running quantized Core ML detectors and Apple Vision OCR locally without cellular connectivity.</p>
@@ -714,9 +764,9 @@
                         <span class="tech-tag">Zero Cloud</span>
                     </div>
                 </div>
-                <div class="info-card">
+                <div class="principle-col">
                     <span class="card-icon" aria-hidden="true">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
                     </span>
                     <h3>Voice-First Edge Loop</h3>
                     <p>Offline speech recognition triggers scene, text, or currency queries; iOS TTS immediately speaks concise results into a Bluetooth earpiece.</p>
